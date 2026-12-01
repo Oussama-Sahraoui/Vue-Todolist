@@ -7,9 +7,11 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="Todo-App (1)" />
-        <module name="Todo-App" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="Todo-App" target="1.8" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
