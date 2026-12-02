@@ -4,11 +4,11 @@
       <h1>Sign in</h1>
 
       <div class="input-group">
-        <input type="text" v-model="username" placeholder="Username" />
+        <input type="text" v-model="user_name" placeholder="Username" />
         <input type="password" v-model="password" placeholder="Password" />
       </div>
 
-      <button class="submit-btn " @click="submitLogin">Sign in</button>
+      <button class="submit-btn " @click="SignIn">Sign in</button>
 
       <p>
         No account? <router-link to="/sign-up">click here</router-link> to create one
@@ -24,18 +24,33 @@ export default {
   
   data() {
     return {
-      username: '',
+      user_name: '',
       password: ''
     };
   },
 
 
   methods: {
-    async submitLogin() {
-    
-      console.log('Username:', this.username);
-      console.log('Password:', this.password);
+    async SignIn() {
+      try {
+      const response = await fetch ("http://localhost:8080/api/signin",{
+        method:'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          user_name:this.user_name,
+          password:this.password
+      }),
+        }
+      );
+       const data= await  response.json()
+       console.log(data)
       this.$router.push('/home');
+    }
+      catch(err)
+      {
+        console.log(err)
+      }
+  
     }
   }
 };

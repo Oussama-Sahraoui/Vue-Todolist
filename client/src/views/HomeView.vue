@@ -12,6 +12,7 @@
         @delete="deleteTodo"
       />
     </div>
+    <button @click="ApiTest">API test</button>
   </main>
 </template>
 
@@ -37,6 +38,15 @@ export default {
     },
     deleteTodo(index) {
       this.todoList.splice(index, 1);
+    },
+  async ApiTest (){
+       try {
+    const response = await fetch('http://localhost:8080/api/users');
+    const text = await response.text();
+    console.log('Backend says:', text);
+  } catch (err) {
+    console.error('Connection failed:', err);
+  }
     }
   }
 };

@@ -8,7 +8,7 @@
         <input type="password" v-model="password" placeholder="Password" />
       </div>
 
-      <button class="submit-btn " @click="submitLogin">Sign up</button>
+      <button class="submit-btn " @click="SignUp">Sign up</button>
 
       <p>
         already registered? <router-link to="/">click here</router-link> to sign in
@@ -21,8 +21,44 @@
 
 <script>
  export default {
-    name:"SignUpView"
-};
+    name:"SignUpView",
+    data (){
+      return{
+        username: '',
+        password: ''
+      }
+    },
+
+    methods:{
+    async  SignUp(){
+      try { 
+      const response = await fetch('http://localhost:8080/api/signup',{
+       method:'POST',
+       headers: { 'Content-Type': 'application/json'},
+       body: JSON.stringify({
+        user_name:this.username,
+        password: this.password
+ 
+       })
+
+
+      });
+      const data =await response.json()
+      console.log(data)
+        if(data.success){
+      this.$router.push('/home');}
+      }
+      catch(err){
+        console.error('Connection failed:', err);
+      }
+
+
+      }
+
+    }
+
+
+  };
 
 
 </script>
