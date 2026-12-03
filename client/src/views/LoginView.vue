@@ -43,8 +43,9 @@ export default {
         }
       );
        const data= await  response.json()
-       console.log(data)
-      this.$router.push('/home');
+       console.log(data,data.success)
+       if(data.success){
+      this.$router.push('/home');}
     }
       catch(err)
       {

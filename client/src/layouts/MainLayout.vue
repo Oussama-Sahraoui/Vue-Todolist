@@ -1,8 +1,8 @@
 <template>
   <main>
-    <header class="header" >
+    <header class="header " >
         <h1>Vue Todo App</h1>
-        <button>Sign in</button>
+        <button class="button">Sign in</button>
     </header>
     <router-view />
   </main>
@@ -24,6 +24,10 @@ export default {
   background: indigo;
   width:100%;
   color:white;
+  }
+  .button{
+    padding:0.5rem;
+
   }
 
 </style>
