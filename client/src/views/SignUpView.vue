@@ -14,6 +14,7 @@
         already registered? <router-link to="/">click here</router-link> to sign in
       </p>
     </div>
+    <p class="error-text">{{ error }}</p>
   </main>
 </template>
 
@@ -25,7 +26,8 @@
     data (){
       return{
         username: '',
-        password: ''
+        password: '',
+        error:''
       }
     },
 
@@ -35,6 +37,7 @@
       const response = await fetch('http://localhost:8080/api/signup',{
        method:'POST',
        headers: { 'Content-Type': 'application/json'},
+         credentials: "include",
        body: JSON.stringify({
         user_name:this.username,
         password: this.password
@@ -47,6 +50,9 @@
       console.log(data)
         if(data.success){
       this.$router.push('/home');}
+      else{
+        this.error=data.message;
+      }
       }
       catch(err){
         console.error('Connection failed:', err);
@@ -67,12 +73,15 @@
 <style lang="less" scoped>
 .main {
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
   padding: 6rem 1.5rem;
-}
-
-.forum {
+  gap:1rem;
+  
+  .forum {
   display: flex;
+  max-width: 40%;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
@@ -101,4 +110,11 @@
     background-color: transparent;
   }
 }
+
+  .error-text{
+    color:red;
+  }
+}
+
+
 </style>

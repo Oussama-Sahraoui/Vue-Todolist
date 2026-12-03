@@ -14,6 +14,7 @@
         No account? <router-link to="/sign-up">click here</router-link> to create one
       </p>
     </div>
+    <p class="error-text">{{ error }}</p>
   </main>
 </template>
 
@@ -25,7 +26,8 @@ export default {
   data() {
     return {
       user_name: '',
-      password: ''
+      password: '',
+      error: ''
     };
   },
 
@@ -36,6 +38,7 @@ export default {
       const response = await fetch ("http://localhost:8080/api/signin",{
         method:'POST',
         headers: {'Content-Type': 'application/json'},
+          credentials: "include",
         body: JSON.stringify({
           user_name:this.user_name,
           password:this.password
@@ -46,6 +49,9 @@ export default {
        console.log(data,data.success)
        if(data.success){
       this.$router.push('/home');}
+       else{
+        this.error=data.message;
+      }
     }
       catch(err)
       {
@@ -59,9 +65,16 @@ export default {
 
 <style lang="less" scoped>
 .main {
-  display: flex;
+   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
   padding: 6rem 1.5rem;
+  gap:1rem;
+
+    .error-text{
+    color:red;
+  }
 }
 
 .forum {
