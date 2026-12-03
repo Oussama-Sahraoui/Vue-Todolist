@@ -1,0 +1,55 @@
+
+1. Recommended OpenGauss Schema (todo_groups & todos)
+
+
+todo_groups Table
+
+sql
+CREATE TABLE todo_groups (
+    id SERIAL PRIMARY KEY,
+    user_name VARCHAR(255) NOT NULL REFERENCES users(user_name) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+Utilisez le code avec précaution.
+
+todos Table
+
+Instead of storing separate messy date/time strings for Types 1, 2, and 3, store the user's rule configuration plus one unified reset_at (TIMESTAMP) column:
+sql
+CREATE TABLE todos (
+    id SERIAL PRIMARY KEY,
+    group_id INT NOT NULL REFERENCES todo_groups(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    is_completed BOOLEAN DEFAULT FALSE,
+
+    -- Auto-untoggle configuration
+    reset_type INT NOT NULL DEFAULT 4,       -- 1: duration, 2: daily time, 3: specific date+time / weekdays, 4: never
+    duration_minutes INT,                    -- Used by Type 1 (e.g., 30 mins, 1440 for 1 day)
+    reset_time VARCHAR(5),                   -- Used by Type 2 & 3 ("HH:mm", e.g., "00:00" or "14:30")
+    reset_date DATE,                         -- Used by Type 3 ("YYYY-MM-DD")
+    days_of_week VARCHAR(20),                -- Used by Type 3 (e.g., "MON,WED,FRI" or "1,3,5")
+
+    -- The unified computed timestamp when this todo should auto-untoggle!
+    reset_at TIMESTAMP NULL
+);
+Utilisez le code avec précaution.
+
+2. Why reset_at TIMESTAMP Makes Your Backend 10x Cleaner
+
+Because Types 1, 2, and 3 all compute a concrete reset_at timestamp the moment the user checks (is_completed = true) the todo:
+• Type 1 (Duration): When checked at now, backend sets reset_at = now + duration_minutes.
+• Type 2 (Daily Time, e.g., 00:00): When checked, backend sets reset_at to the next occurrence of 00:00 (today if it hasn't passed yet, or tomorrow if it already passed).
+• Type 3 (Specific Date or Weekdays): Backend sets reset_at to reset_date + reset_time (or the next matching weekday in days_of_week at reset_time).
+• Type 4 (Normal Todo): reset_at = NULL.
+Lazy Auto-Untoggle Trick (Zero Cron Jobs Needed!):
+Whenever GET /api/fetchgroups runs for a user, you run one UPDATE query right before SELECT:
+sql
+UPDATE todos
+SET is_completed = FALSE, reset_at = NULL
+WHERE is_completed = TRUE
+  AND reset_at IS NOT NULL
+  AND reset_at <= CURRENT_TIMESTAMP;
+Utilisez le code avec précaution.
+Every time the user opens or refreshes the app, any expired todos automatically untoggle before being sent to Vue—zero background threads or schedulers required!
