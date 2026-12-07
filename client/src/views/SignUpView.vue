@@ -17,9 +17,6 @@
     <p class="error-text">{{ error }}</p>
   </main>
 </template>
-
-
-
 <script>
  export default {
     name:"SignUpView",
